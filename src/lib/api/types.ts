@@ -4,12 +4,19 @@ export type ApiEnvelope<T> = {
   status?: string | number;
 };
 
+export type AppApiEnvelope<T> = {
+  ok?: boolean;
+  data?: T;
+  message?: string;
+};
+
 export type AuthPayload = {
   auth_data: string;
 };
 
 export type UserInfo = {
   email: string;
+  phone?: string | null;
   balance: number;
   commission_balance?: number;
   avatar_url?: string | null;
@@ -96,6 +103,64 @@ export type Notice = {
   title: string;
   content: string;
   created_at?: number;
+};
+
+export type AppDashboardPayload = {
+  session_summary?: {
+    user?: {
+      email?: string;
+      avatar_url?: string | null;
+    } | null;
+  } | null;
+  subscription_summary?: {
+    expired_at?: number | null;
+    next_reset_at?: number | null;
+    device_limit?: number | null;
+  } | null;
+  traffic_summary?: {
+    upload?: number;
+    download?: number;
+    used?: number;
+    total?: number;
+    remaining?: number;
+    usage_percent?: number;
+  } | null;
+  orders_summary?: {
+    unpaid_count?: number;
+    pending_count?: number;
+  } | null;
+  tickets_summary?: {
+    open_count?: number;
+  } | null;
+  notices?: Notice[];
+};
+
+export type AppDashboardOverlay = {
+  user: {
+    email?: string;
+    avatar_url?: string | null;
+  };
+  subscription: {
+    expired_at?: number | null;
+    next_reset_at?: number | null;
+    device_limit?: number | null;
+  };
+  traffic: {
+    upload?: number;
+    download?: number;
+    used?: number;
+    total?: number;
+    remaining?: number;
+    usage_percent?: number;
+  };
+  orders: {
+    unpaid_count?: number;
+    pending_count?: number;
+  };
+  tickets: {
+    open_count?: number;
+  };
+  notices: Notice[];
 };
 
 export type Ticket = {

@@ -13,6 +13,15 @@ export type UpdateReminderPayload = {
   remind_traffic: 0 | 1;
 };
 
+export type SendPhoneVerifyPayload = {
+  phone: string;
+};
+
+export type BindPhonePayload = {
+  phone: string;
+  phone_code: string;
+};
+
 export async function changePassword(payload: ChangePasswordPayload) {
   if (appConfig.enableMock) {
     return { success: true, payload };
@@ -26,6 +35,22 @@ export async function updateReminderSettings(payload: UpdateReminderPayload) {
     return { success: true, payload };
   }
   const response = await apiClient.post<ApiEnvelope<unknown>>('/api/v1/user/update', payload);
+  return response.data.data;
+}
+
+export async function sendPhoneVerify(payload: SendPhoneVerifyPayload) {
+  if (appConfig.enableMock) {
+    return { success: true, payload };
+  }
+  const response = await apiClient.post<ApiEnvelope<unknown>>('/api/v1/user/phone/sendVerify', payload);
+  return response.data.data;
+}
+
+export async function bindPhone(payload: BindPhonePayload) {
+  if (appConfig.enableMock) {
+    return { phone: payload.phone };
+  }
+  const response = await apiClient.post<ApiEnvelope<{ phone: string }>>('/api/v1/user/phone/bind', payload);
   return response.data.data;
 }
 

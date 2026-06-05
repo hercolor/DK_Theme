@@ -2,6 +2,7 @@ import type { InviteStat, KnowledgeArticle, NodeStatus, Notice, Order, OrderDeta
 
 export const mockUser: UserInfo = {
   email: 'demo@dk-theme.local',
+  phone: null,
   balance: 128,
   commission_balance: 36,
   plan: 'Global Pro 年付版',

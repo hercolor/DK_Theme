@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, LoaderCircle } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AuthEmailInput } from '@/components/auth-email-input'
 import { AuthPasswordInput } from '@/components/auth-password-input'
 import { Button } from '@/components/ui/button'
 import {
@@ -13,6 +12,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 import { useAuth } from '@/features/auth/auth-context'
 import { appConfig } from '@/lib/config'
 import { loginSchema, type LoginInput } from '@/lib/api/services/auth'
@@ -42,7 +42,7 @@ export function LoginPage() {
   const form = useForm<LoginInput>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: '',
+      account: '',
       password: '',
     },
   })
@@ -67,14 +67,20 @@ export function LoginPage() {
           <div className='inline-flex items-center rounded-full border border-primary/12 bg-primary/8 px-3 py-1 text-[11px] font-medium tracking-[0.16em] text-primary uppercase'>账号登录</div>
           <div className='space-y-2'>
             <h1 className='text-3xl font-semibold tracking-tight'>欢迎回到 {appConfig.appName}</h1>
-            <p className='mx-auto max-w-sm text-sm leading-6 text-balance text-muted-foreground'>输入你的邮箱和密码，继续访问账户、订单与服务信息。</p>
+            <p className='mx-auto max-w-sm text-sm leading-6 text-balance text-muted-foreground'>输入你的邮箱或已绑定手机号，继续访问账户、订单与服务信息。</p>
           </div>
         </div>
 
         <Field>
-          <FieldLabel htmlFor='email'>邮箱</FieldLabel>
-          <AuthEmailInput id='email' placeholder='you@example.com' autoComplete='email' {...form.register('email')} />
-          <FieldError errors={[form.formState.errors.email]} />
+          <FieldLabel htmlFor='account'>邮箱 / 手机号</FieldLabel>
+          <Input
+            id='account'
+            placeholder='you@example.com / 13800138000'
+            autoComplete='username'
+            className='transition-all duration-200 focus-visible:border-primary/60 focus-visible:ring-primary/20 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/20'
+            {...form.register('account')}
+          />
+          <FieldError errors={[form.formState.errors.account]} />
         </Field>
 
         <Field>

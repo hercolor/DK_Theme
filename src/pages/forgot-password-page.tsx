@@ -3,7 +3,6 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, LoaderCircle, MailCheck } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
-import { AuthEmailInput } from '@/components/auth-email-input'
 import { AuthPasswordInput } from '@/components/auth-password-input'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,8 +16,9 @@ import { Input } from '@/components/ui/input'
 import { appConfig } from '@/lib/config'
 import {
   forgotPasswordSchema,
+  isEmailAccount,
   resetForgotPassword,
-  sendForgotPasswordEmailVerify,
+  sendForgotPasswordVerify,
   type ForgotPasswordInput,
 } from '@/lib/api/services/auth'
 
@@ -47,12 +47,15 @@ export function ForgotPasswordPage() {
   const form = useForm<ForgotPasswordInput>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: {
-      email: '',
-      email_code: '',
+      account: '',
+      verify_code: '',
       password: '',
       confirmPassword: '',
     },
   })
+
+  const accountValue = form.watch('account')
+  const verificationTarget = accountValue.trim() && !isEmailAccount(accountValue.trim()) ? '手机' : '邮箱'
 
   useEffect(() => {
     if (countdown <= 0) return
@@ -75,10 +78,10 @@ export function ForgotPasswordPage() {
   }, [navigate, redirectCountdown])
 
   async function handleSendCode() {
-    const email = form.getValues('email')
-    const parsed = forgotPasswordSchema.shape.email.safeParse(email)
+    const account = form.getValues('account')
+    const parsed = forgotPasswordSchema.shape.account.safeParse(account)
     if (!parsed.success) {
-      form.setError('email', { message: parsed.error.issues[0]?.message ?? '请输入有效邮箱' })
+      form.setError('account', { message: parsed.error.issues[0]?.message ?? '请输入邮箱或手机号' })
       return
     }
 
@@ -86,9 +89,9 @@ export function ForgotPasswordPage() {
     setError(null)
     setSuccess(null)
     try {
-      await sendForgotPasswordEmailVerify(email)
+      await sendForgotPasswordVerify(account)
       setCountdown(60)
-      setSuccess('重置验证码已发送到邮箱，请注意查收')
+      setSuccess(`重置验证码已发送到${verificationTarget}，请注意查收`)
     } catch (err) {
       setError(getErrorMessage(err, '发送验证码失败，请稍后重试'))
     } finally {
@@ -119,19 +122,25 @@ export function ForgotPasswordPage() {
           <div className='inline-flex items-center rounded-full border border-primary/12 bg-primary/8 px-3 py-1 text-[11px] font-medium tracking-[0.16em] text-primary uppercase'>重置密码</div>
           <div className='space-y-2'>
             <h1 className='text-3xl font-semibold tracking-tight'>找回 {appConfig.appName} 密码</h1>
-            <p className='mx-auto max-w-sm text-sm leading-6 text-balance text-muted-foreground'>验证邮箱后重置密码，再返回登录继续访问账户与服务信息。</p>
+            <p className='mx-auto max-w-sm text-sm leading-6 text-balance text-muted-foreground'>验证注册邮箱或已绑定手机号后重置密码，再返回登录继续访问账户与服务信息。</p>
           </div>
         </div>
 
         <Field>
-          <FieldLabel htmlFor='email'>注册邮箱</FieldLabel>
-          <AuthEmailInput id='email' placeholder='you@example.com' autoComplete='email' {...form.register('email')} />
-          <FieldError errors={[form.formState.errors.email]} />
+          <FieldLabel htmlFor='account'>注册邮箱 / 已绑定手机号</FieldLabel>
+          <Input
+            id='account'
+            placeholder='you@example.com / 13800138000'
+            autoComplete='username'
+            className='transition-all duration-200 focus-visible:border-primary/60 focus-visible:ring-primary/20 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/20'
+            {...form.register('account')}
+          />
+          <FieldError errors={[form.formState.errors.account]} />
         </Field>
 
         <Field>
           <div className='flex items-center'>
-            <FieldLabel htmlFor='email_code'>邮箱验证码</FieldLabel>
+            <FieldLabel htmlFor='verify_code'>{verificationTarget}验证码</FieldLabel>
             <Button
               type='button'
               variant='link'
@@ -143,8 +152,8 @@ export function ForgotPasswordPage() {
               {countdown > 0 ? `${countdown}s 后重发` : sendingCode ? '发送中…' : '发送验证码'}
             </Button>
           </div>
-          <Input id='email_code' placeholder='请输入邮箱验证码' autoComplete='one-time-code' className='transition-all duration-200 focus-visible:border-primary/60 focus-visible:ring-primary/20 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/20' {...form.register('email_code')} />
-          <FieldError errors={[form.formState.errors.email_code]} />
+          <Input id='verify_code' placeholder={`请输入${verificationTarget}验证码`} autoComplete='one-time-code' className='transition-all duration-200 focus-visible:border-primary/60 focus-visible:ring-primary/20 dark:focus-visible:border-primary/60 dark:focus-visible:ring-primary/20' {...form.register('verify_code')} />
+          <FieldError errors={[form.formState.errors.verify_code]} />
         </Field>
 
         <Field>
