@@ -14,6 +14,11 @@ export const appConfig = {
     refreshIntervalMs: Number(import.meta.env.VITE_NODE_STATUS_REFRESH_INTERVAL_MS || 15000),
   },
   downloads: {
+    official: {
+      windows: import.meta.env.VITE_DOWNLOAD_OFFICIAL_WINDOWS || '',
+      macos: import.meta.env.VITE_DOWNLOAD_OFFICIAL_MACOS || '',
+      android: import.meta.env.VITE_DOWNLOAD_OFFICIAL_ANDROID || '',
+    },
     v2rayN: {
       windows:
         import.meta.env.VITE_DOWNLOAD_V2RAYN_WINDOWS ||

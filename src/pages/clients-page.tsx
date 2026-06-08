@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import QRCode from 'qrcode'
 import {
   IconChevronDown,
@@ -37,6 +38,7 @@ import {
 } from '@/components/ui/select'
 import { useAuth } from '@/features/auth/auth-context'
 import { copyText } from '@/lib/clipboard'
+import { getClientVersionCatalog, type ClientVersionInfo } from '@/lib/api/services/client-version'
 import { appConfig } from '@/lib/config'
 
 type DeviceType = 'desktop' | 'mobile'
@@ -112,9 +114,34 @@ const clashDownloads: ClientDownloadOption[] = [
 
 const badgeClassMap: Record<string, string> = {
   推荐: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300',
+  官方: 'border-primary/20 bg-primary/8 text-primary dark:border-primary/30 dark:bg-primary/12',
   iOS: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300',
   'Mac (Apple Silicon)': 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300',
   Android: 'border-lime-200 bg-lime-50 text-lime-700 dark:border-lime-500/30 dark:bg-lime-500/10 dark:text-lime-300',
+}
+
+function officialDownloadLabel(label: string, version?: string) {
+  const normalized = version?.trim()
+  return normalized ? `${label} v${normalized}` : label
+}
+
+function toOfficialDownloadOptions(platforms?: Record<'windows' | 'macos' | 'android', ClientVersionInfo>): ClientDownloadOption[] {
+  if (!platforms) return []
+
+  return [
+    {
+      label: officialDownloadLabel('Windows', platforms.windows.version),
+      href: platforms.windows.download_url,
+    },
+    {
+      label: officialDownloadLabel('macOS', platforms.macos.version),
+      href: platforms.macos.download_url,
+    },
+    {
+      label: officialDownloadLabel('Android', platforms.android.version),
+      href: platforms.android.download_url,
+    },
+  ].filter((item) => item.href.trim() !== '')
 }
 
 const clients: ClientItem[] = [
@@ -230,6 +257,11 @@ const clients: ClientItem[] = [
 export function ClientsPage() {
   const { subscribe } = useAuth()
   const subscribeUrl = subscribe?.subscribe_url ?? 'https://example.com/sub/demo-token'
+  const clientVersionQuery = useQuery({
+    queryKey: ['client-version-catalog'],
+    queryFn: getClientVersionCatalog,
+    staleTime: 5 * 60 * 1000,
+  })
   const [copied, setCopied] = useState(false)
   const [qrOpen, setQrOpen] = useState(false)
   const [qrDataUrl, setQrDataUrl] = useState('')
@@ -262,9 +294,30 @@ export function ClientsPage() {
     ]
   }, [deviceType])
 
+  const allClients = useMemo(() => {
+    const officialDownloads = toOfficialDownloadOptions(clientVersionQuery.data?.platforms)
+    if (!officialDownloads.length) return clients
+
+    const officialClient: ClientItem = {
+      name: appConfig.appName,
+      platform: 'Windows / macOS / Android',
+      icon: IconSparkles,
+      summary: '官方客户端版本与下载地址由后台 APP 设置统一控制，适合直接安装使用。',
+      primary: '下载官方客户端',
+      link: officialDownloads[0]?.href ?? '/download',
+      downloads: officialDownloads,
+      badges: ['官方', '推荐'],
+      importHint: '下载后使用账号登录，系统会自动同步订阅和节点列表。',
+      deviceTypes: ['desktop', 'mobile'],
+      platforms: ['windows', 'mac-intel', 'mac-apple-silicon', 'android'],
+    }
+
+    return [officialClient, ...clients]
+  }, [clientVersionQuery.data?.platforms])
+
   const filteredClients = useMemo(
-    () => clients.filter((client) => client.deviceTypes.includes(deviceType) && client.platforms.includes(platformFilter)),
-    [deviceType, platformFilter],
+    () => allClients.filter((client) => client.deviceTypes.includes(deviceType) && client.platforms.includes(platformFilter)),
+    [allClients, deviceType, platformFilter],
   )
 
   const currentFilterDescription = useMemo(() => {
