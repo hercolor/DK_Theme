@@ -21,9 +21,18 @@ export type UserInfo = {
   commission_balance?: number;
   avatar_url?: string | null;
   plan?: string | null;
+  plan_id?: number | null;
+  plan_name?: string | null;
+  membership_status?: 'expired' | 'normal' | 'month' | 'quarter' | 'year' | string | null;
+  membership_label?: string | null;
+  subscription_status?: string | null;
+  is_member?: boolean;
+  can_connect?: boolean;
   expired_at?: number | null;
   transfer_enable?: number;
+  u?: number;
   d?: number;
+  device_limit?: number | null;
   remind_expire?: number | boolean;
   remind_traffic?: number | boolean;
 };
@@ -32,9 +41,18 @@ export type SubscribeInfo = {
   subscribe_url: string;
   token?: string;
   transfer_enable?: number;
+  u?: number;
   d?: number;
   expired_at?: number | null;
   plan?: string | null;
+  plan_id?: number | null;
+  plan_name?: string | null;
+  membership_status?: 'expired' | 'normal' | 'month' | 'quarter' | 'year' | string | null;
+  membership_label?: string | null;
+  subscription_status?: string | null;
+  is_member?: boolean;
+  can_connect?: boolean;
+  device_limit?: number | null;
 };
 
 export type Plan = {

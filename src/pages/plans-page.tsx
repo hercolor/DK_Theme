@@ -101,21 +101,32 @@ function getYearSaving(plan: Plan) {
   return saving > 0 ? saving : null
 }
 
+function isActiveMembershipStatus(status?: string | null) {
+  return status === 'month' || status === 'quarter' || status === 'year'
+}
+
 export function PlansPage() {
   const { user, subscribe } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [nowSeconds] = useState(() => Math.floor(Date.now() / 1000))
   const plansQuery = useQuery({ queryKey: ['plans'], queryFn: getPlans })
   const ordersQuery = useQuery({ queryKey: ['orders'], queryFn: getOrders })
   const [selectedRecurringPeriod, setSelectedRecurringPeriod] = useState<RecurringPeriodKey>('year_price')
 
-  const plans = plansQuery.data ?? []
+  const plans = useMemo(() => plansQuery.data ?? [], [plansQuery.data])
   const pendingOrders = (ordersQuery.data ?? []).filter((order) => order.status === 0)
   const processingOrders = (ordersQuery.data ?? []).filter((order) => order.status === 1)
   const latestPendingOrder = pendingOrders[0]
   const latestProcessingOrder = processingOrders[0]
-  const currentPlanName = subscribe?.plan ?? user?.plan ?? '未选择套餐'
+  const currentMembershipStatus = subscribe?.membership_status ?? user?.membership_status
+  const currentPlanName = subscribe?.membership_label ?? subscribe?.plan ?? user?.membership_label ?? user?.plan ?? '普通用户'
+  const currentRawPlanName = subscribe?.plan_name ?? user?.plan_name ?? currentPlanName
   const currentExpireAt = subscribe?.expired_at ?? user?.expired_at
+  const currentExpireLabel = isActiveMembershipStatus(currentMembershipStatus)
+    && (currentExpireAt == null || currentExpireAt > nowSeconds)
+    ? (currentExpireAt ? formatDateTime(currentExpireAt) : '长期有效')
+    : '会员生效期间显示'
   const recurringPlans = useMemo(() => plans.filter((plan) => getRecurringPeriods(plan).length > 0), [plans])
   const oneTimePlans = useMemo(() => plans.filter((plan) => getRecurringPeriods(plan).length === 0 && getOneTimePeriods(plan).length > 0), [plans])
   const availableRecurringOptions = useMemo(
@@ -184,7 +195,7 @@ export function PlansPage() {
           <div className='mt-4 inline-flex flex-col items-center justify-center gap-1 rounded-3xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-slate-500 shadow-sm sm:flex-row sm:flex-wrap sm:gap-2 sm:rounded-full sm:py-2 dark:border-border/70 dark:bg-background/35 dark:text-muted-foreground'>
             <span className='break-all text-center sm:text-left'>当前套餐：{currentPlanName}</span>
             <span className='hidden sm:inline'>·</span>
-            <span className='text-center sm:text-left'>到期时间：{formatDateTime(currentExpireAt)}</span>
+            <span className='text-center sm:text-left'>到期时间：{currentExpireLabel}</span>
           </div>
 
           {latestPendingOrder ? (
@@ -276,7 +287,7 @@ export function PlansPage() {
 
             <div className='grid gap-6 xl:grid-cols-3'>
               {recurringPlans.map((plan) => {
-                const isCurrent = currentPlanName.includes(plan.name)
+                const isCurrent = currentRawPlanName.includes(plan.name) || currentPlanName.includes(plan.name)
                 const isRecommended = plan.id === recommendedPlanId
                 const highlights = getPlanHighlights(plan.name, plan.transfer_enable)
                 const yearSaving = getYearSaving(plan)
