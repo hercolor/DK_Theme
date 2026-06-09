@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
 import QRCode from 'qrcode'
 import {
   IconChevronDown,
@@ -40,6 +41,7 @@ import { useAuth } from '@/features/auth/auth-context'
 import { copyText } from '@/lib/clipboard'
 import { getClientVersionCatalog, type ClientVersionInfo } from '@/lib/api/services/client-version'
 import { appConfig } from '@/lib/config'
+import { getMembershipSnapshot } from '@/lib/membership'
 
 type DeviceType = 'desktop' | 'mobile'
 type DesktopPlatform = 'windows' | 'mac-intel' | 'mac-apple-silicon'
@@ -255,8 +257,11 @@ const clients: ClientItem[] = [
 ]
 
 export function ClientsPage() {
-  const { subscribe } = useAuth()
-  const subscribeUrl = subscribe?.subscribe_url ?? 'https://example.com/sub/demo-token'
+  const { user, subscribe } = useAuth()
+  const navigate = useNavigate()
+  const membership = useMemo(() => getMembershipSnapshot(user, subscribe), [subscribe, user])
+  const subscribeUrl = membership.canConnect ? (subscribe?.subscribe_url?.trim() ?? '') : ''
+  const hasSubscriptionUrl = subscribeUrl !== ''
   const clientVersionQuery = useQuery({
     queryKey: ['client-version-catalog'],
     queryFn: getClientVersionCatalog,
@@ -295,7 +300,9 @@ export function ClientsPage() {
   }, [deviceType])
 
   const allClients = useMemo(() => {
-    const officialDownloads = toOfficialDownloadOptions(clientVersionQuery.data?.platforms)
+    const officialDownloads = clientVersionQuery.data?.generated_at
+      ? toOfficialDownloadOptions(clientVersionQuery.data.platforms)
+      : []
     if (!officialDownloads.length) return clients
 
     const officialClient: ClientItem = {
@@ -313,7 +320,7 @@ export function ClientsPage() {
     }
 
     return [officialClient, ...clients]
-  }, [clientVersionQuery.data?.platforms])
+  }, [clientVersionQuery.data])
 
   const filteredClients = useMemo(
     () => allClients.filter((client) => client.deviceTypes.includes(deviceType) && client.platforms.includes(platformFilter)),
@@ -344,6 +351,11 @@ export function ClientsPage() {
 
   useEffect(() => {
     if (!qrOpen) return
+    if (!hasSubscriptionUrl) {
+      setQrDataUrl('')
+      setQrLoading(false)
+      return
+    }
     let mounted = true
     setQrLoading(true)
     const isDark = document.documentElement.classList.contains('dark')
@@ -369,29 +381,39 @@ export function ClientsPage() {
     return () => {
       mounted = false
     }
-  }, [qrOpen, subscribeUrl])
+  }, [hasSubscriptionUrl, qrOpen, subscribeUrl])
+
+  function requireSubscription() {
+    if (hasSubscriptionUrl) return true
+    toast.info(membership.status === 'expired' ? '会员已到期，请先续费后再导入订阅' : '请先开通会员后再导入订阅')
+    navigate('/plans')
+    return false
+  }
 
   async function copySubscribe() {
+    if (!requireSubscription()) return
     try {
       await copyText(subscribeUrl)
       setCopied(true)
       toast.success('订阅链接已复制到剪贴板')
       window.setTimeout(() => setCopied(false), 1500)
-    } catch (_) {
+    } catch {
       toast.error('复制失败，请手动复制订阅链接')
       setCopied(false)
     }
   }
 
   function openQr(clientName?: string) {
+    if (!requireSubscription()) return
     setActiveClient(clientName ?? null)
     setQrOpen(true)
   }
 
   function handleSchemeImport(client: ClientItem) {
     if (!client.schemeBuilder) return
+    if (!requireSubscription()) return
     const url = client.schemeBuilder(subscribeUrl)
-    window.location.href = url
+    window.location.assign(url)
     toast.success(`已尝试唤起 ${client.name} 导入`)
   }
 
@@ -603,7 +625,7 @@ export function ClientsPage() {
           <DialogHeader>
             <DialogTitle>{activeClient ? `${activeClient} 订阅二维码` : '订阅二维码'}</DialogTitle>
             <DialogDescription>
-              使用客户端内的扫码导入功能扫描二维码即可添加订阅。若扫码失败，也可以直接复制订阅链接。
+              使用客户端内的扫码导入功能扫描二维码即可添加订阅。未开通或已到期账号不会展示订阅链接。
             </DialogDescription>
           </DialogHeader>
           <div className='space-y-4'>
@@ -622,7 +644,7 @@ export function ClientsPage() {
             </div>
             <div className='rounded-2xl border border-slate-200/80 bg-slate-50/90 p-4 dark:border-border/70 dark:bg-background/35'>
               <div className='text-sm text-slate-500 dark:text-muted-foreground'>当前订阅链接</div>
-              <code className='mt-2 block break-all text-xs text-slate-800 dark:text-primary'>{subscribeUrl}</code>
+              <code className='mt-2 block break-all text-xs text-slate-800 dark:text-primary'>{subscribeUrl || '暂无可用订阅，请先开通或续费会员'}</code>
             </div>
             <div className='flex flex-wrap gap-3'>
               <Button onClick={copySubscribe}>

@@ -28,6 +28,18 @@ type RawClientVersionCatalog = Partial<Omit<ClientVersionCatalog, 'platforms' | 
   platforms?: Partial<Record<ClientVersionPlatform, Partial<ClientVersionInfo> | null>> | null
 }
 
+function fallbackDownloadUrl(platform: ClientVersionPlatform) {
+  if (appConfig.downloads.official[platform]) return appConfig.downloads.official[platform]
+  if (platform === 'windows') return appConfig.downloads.v2rayN.windows || appConfig.downloads.clash.windows
+  if (platform === 'macos') {
+    return appConfig.downloads.v2rayN.macAppleSilicon
+      || appConfig.downloads.v2rayN.macIntel
+      || appConfig.downloads.clash.macAppleSilicon
+      || appConfig.downloads.clash.macIntel
+  }
+  return 'https://github.com/MatsuriDayo/NekoBoxForAndroid/releases'
+}
+
 function fallbackPlatform(platform: ClientVersionPlatform): ClientVersionInfo {
   return {
     platform,
@@ -35,7 +47,7 @@ function fallbackPlatform(platform: ClientVersionPlatform): ClientVersionInfo {
     raw_version: '',
     build_number: '',
     release_tag: '',
-    download_url: appConfig.downloads.official[platform],
+    download_url: fallbackDownloadUrl(platform),
     force_update: false,
     changelog: '',
     published_at: 0,

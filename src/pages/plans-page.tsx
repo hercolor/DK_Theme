@@ -12,6 +12,7 @@ import type { Plan } from '@/lib/api/types'
 import { createOrder, getOrders } from '@/lib/api/services/orders'
 import { getPlans } from '@/lib/api/services/user'
 import { formatBytes, formatCurrency, formatDateTime } from '@/lib/format'
+import { getMembershipSnapshot } from '@/lib/membership'
 
 type RecurringPeriodKey = 'month_price' | 'quarter_price' | 'half_year_price' | 'year_price' | 'two_year_price' | 'three_year_price'
 type OneTimePeriodKey = 'onetime_price' | 'reset_price'
@@ -101,12 +102,9 @@ function getYearSaving(plan: Plan) {
   return saving > 0 ? saving : null
 }
 
-function isActiveMembershipStatus(status?: string | null) {
-  return status === 'month' || status === 'quarter' || status === 'year'
-}
 
 export function PlansPage() {
-  const { user, subscribe } = useAuth()
+  const { user, subscribe, refreshSession } = useAuth()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [nowSeconds] = useState(() => Math.floor(Date.now() / 1000))
@@ -119,13 +117,11 @@ export function PlansPage() {
   const processingOrders = (ordersQuery.data ?? []).filter((order) => order.status === 1)
   const latestPendingOrder = pendingOrders[0]
   const latestProcessingOrder = processingOrders[0]
-  const currentMembershipStatus = subscribe?.membership_status ?? user?.membership_status
-  const currentPlanName = subscribe?.membership_label ?? subscribe?.plan ?? user?.membership_label ?? user?.plan ?? '普通用户'
+  const membership = getMembershipSnapshot(user, subscribe, nowSeconds)
+  const currentPlanName = membership.label
   const currentRawPlanName = subscribe?.plan_name ?? user?.plan_name ?? currentPlanName
-  const currentExpireAt = subscribe?.expired_at ?? user?.expired_at
-  const currentExpireLabel = isActiveMembershipStatus(currentMembershipStatus)
-    && (currentExpireAt == null || currentExpireAt > nowSeconds)
-    ? (currentExpireAt ? formatDateTime(currentExpireAt) : '长期有效')
+  const currentExpireLabel = membership.isActive
+    ? (membership.expiredAt ? formatDateTime(membership.expiredAt) : '长期有效')
     : '会员生效期间显示'
   const recurringPlans = useMemo(() => plans.filter((plan) => getRecurringPeriods(plan).length > 0), [plans])
   const oneTimePlans = useMemo(() => plans.filter((plan) => getRecurringPeriods(plan).length === 0 && getOneTimePeriods(plan).length > 0), [plans])
@@ -148,6 +144,7 @@ export function PlansPage() {
     onSuccess: async (tradeNo) => {
       toast.success(`订单已创建：${tradeNo}`)
       await queryClient.invalidateQueries({ queryKey: ['orders'] })
+      await refreshSession()
       navigate(`/orders?trade_no=${encodeURIComponent(tradeNo)}`)
     },
     onError: (error) => {
@@ -155,7 +152,27 @@ export function PlansPage() {
     },
   })
 
+  const purchaseBlockedByOrders = ordersQuery.isLoading || ordersQuery.isError
+
+  function getPurchaseButtonText(defaultText: string) {
+    if (ordersQuery.isLoading) return '正在检查订单...'
+    if (ordersQuery.isError) return '订单状态异常'
+    if (createOrderMutation.isPending) return '创建订单中...'
+    if (latestPendingOrder) return '前往订单页继续支付'
+    if (latestProcessingOrder) return '前往订单页查看状态'
+    return defaultText
+  }
+
   function handlePurchase(plan: Plan, period: PeriodKey, unsupportedMessage = '当前套餐暂不支持该购买方式') {
+    if (ordersQuery.isLoading) {
+      toast.info('正在检查订单状态，请稍后再试')
+      return
+    }
+    if (ordersQuery.isError) {
+      toast.error('订单状态加载失败，请刷新后再购买')
+      return
+    }
+
     if (latestPendingOrder || latestProcessingOrder) {
       navigate('/orders')
       return
@@ -350,7 +367,7 @@ export function PlansPage() {
 
                       <Button
                         onClick={() => handlePurchase(plan, cardPeriod, '当前套餐不支持该计费周期')}
-                        disabled={createOrderMutation.isPending || displayPrice == null}
+                        disabled={purchaseBlockedByOrders || createOrderMutation.isPending || displayPrice == null}
                         variant={isRecommended || cardPeriod === 'year_price' ? 'default' : 'outline'}
                         className={`mt-8 h-11 w-full rounded-2xl text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-55 ${
                           isRecommended
@@ -360,15 +377,7 @@ export function PlansPage() {
                               : 'bg-white/90 dark:bg-transparent'
                         }`}
                       >
-                        {createOrderMutation.isPending
-                          ? '创建订单中...'
-                          : latestPendingOrder
-                            ? '前往订单页继续支付'
-                            : latestProcessingOrder
-                              ? '前往订单页查看状态'
-                              : isCurrent
-                                ? '继续购买当前套餐'
-                                : '立即购买'}
+                        {getPurchaseButtonText(isCurrent ? '继续购买当前套餐' : '立即购买')}
                       </Button>
 
                       <div className='mt-8 h-px bg-slate-200/80 dark:bg-border' />
@@ -460,7 +469,7 @@ export function PlansPage() {
 
                       <Button
                         onClick={() => primaryPeriod ? handlePurchase(plan, primaryPeriod.key) : undefined}
-                        disabled={createOrderMutation.isPending || primaryPeriod == null || primaryPrice == null}
+                        disabled={purchaseBlockedByOrders || createOrderMutation.isPending || primaryPeriod == null || primaryPrice == null}
                         variant={isRecommended ? 'default' : 'outline'}
                         className={`mt-8 h-11 w-full rounded-2xl text-sm font-medium transition-all disabled:cursor-not-allowed disabled:opacity-55 ${
                           isRecommended
@@ -468,13 +477,7 @@ export function PlansPage() {
                             : 'bg-white/90 dark:bg-transparent'
                         }`}
                       >
-                        {createOrderMutation.isPending
-                          ? '创建订单中...'
-                          : latestPendingOrder
-                            ? '前往订单页继续支付'
-                            : latestProcessingOrder
-                              ? '前往订单页查看状态'
-                              : '立即购买'}
+                        {getPurchaseButtonText('立即购买')}
                       </Button>
 
                       <div className='mt-8 h-px bg-slate-200/80 dark:bg-border' />

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import { CreditCard, ReceiptText, WalletCards } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/page-header'
+import { useAuth } from '@/features/auth/auth-context'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -127,6 +128,7 @@ type OrderFilter = 'all' | 'pending' | 'completed' | 'cancelled'
 
 export function OrdersPage() {
   const queryClient = useQueryClient()
+  const { refreshSession } = useAuth()
   const [searchParams, setSearchParams] = useSearchParams()
   const highlightedTradeNo = searchParams.get('trade_no')
   const [selectedTradeNo, setSelectedTradeNo] = useState<string | null>(null)
@@ -134,6 +136,7 @@ export function OrdersPage() {
   const [paymentDialogOpen, setPaymentDialogOpen] = useState(false)
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false)
   const [selectedPaymentMethodId, setSelectedPaymentMethodId] = useState<number | null>(null)
+  const refreshedCompletedTradeNoRef = useRef<string | null>(null)
 
   const ordersQuery = useQuery({ queryKey: ['orders'], queryFn: getOrders })
   const paymentMethodsQuery = useQuery({ queryKey: ['order-payment-methods'], queryFn: getPaymentMethods })
@@ -218,6 +221,7 @@ export function OrdersPage() {
       queryClient.setQueryData<OrderDetail | undefined>(['order-detail', variables.trade_no], (current) => current ? { ...current, status: 1 } : current)
       void queryClient.invalidateQueries({ queryKey: ['orders'], refetchType: 'inactive' })
       void queryClient.invalidateQueries({ queryKey: ['order-detail', variables.trade_no], refetchType: 'inactive' })
+      void refreshSession()
       if (checkoutUrl) {
         window.open(checkoutUrl, '_blank', 'noopener,noreferrer')
       }
@@ -232,6 +236,13 @@ export function OrdersPage() {
   const cancelledCount = orders.filter((item) => item.status === 2).length
   const totalAmount = orders.reduce((sum, item) => sum + item.total_amount, 0)
   const detail = detailQuery.data
+
+  useEffect(() => {
+    if (!detail || detail.status !== 3 || detail.trade_no === refreshedCompletedTradeNoRef.current) return
+    refreshedCompletedTradeNoRef.current = detail.trade_no
+    void refreshSession()
+    void queryClient.invalidateQueries({ queryKey: ['orders'], refetchType: 'inactive' })
+  }, [detail, queryClient, refreshSession])
 
   function handleCancelOrder() {
     if (!selectedTradeNo) {

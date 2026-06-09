@@ -10,6 +10,7 @@ import {
 import { useAuth } from '@/features/auth/auth-context'
 import { getTrafficLogs } from '@/lib/api/services/traffic'
 import { formatBytes, formatCurrency, formatDateTime } from '@/lib/format'
+import { formatDeviceLimit, getMembershipSnapshot } from '@/lib/membership'
 import { Activity, CalendarClock, CreditCard, Gauge, Layers3, Sparkles, TrendingUp, Zap } from 'lucide-react'
 
 const SectionCards = lazy(() => import('@/components/section-cards').then((module) => ({ default: module.SectionCards })))
@@ -66,31 +67,19 @@ function formatDashboardUpdatedAt(date: Date) {
   })
 }
 
-function isActiveMembershipStatus(status?: string | null) {
-  return status === 'month' || status === 'quarter' || status === 'year'
-}
-
-function formatDeviceLimit(limit?: number | null) {
-  if (limit == null || limit <= 0) return '设备不限'
-  return `最多 ${limit} 台设备`
-}
-
 export function DashboardPage() {
   const { user, subscribe } = useAuth()
   const [nowSeconds] = useState(() => Math.floor(Date.now() / 1000))
   const trafficLogsQuery = useQuery({ queryKey: ['traffic-logs'], queryFn: getTrafficLogs })
   const trafficLogs = trafficLogsQuery.data ?? []
 
-  const membershipStatus = subscribe?.membership_status ?? user?.membership_status
-  const planName = subscribe?.membership_label ?? subscribe?.plan ?? user?.membership_label ?? user?.plan ?? '普通用户'
-  const expiredAt = subscribe?.expired_at ?? user?.expired_at
-  const isMembershipActive = isActiveMembershipStatus(membershipStatus)
-    && (expiredAt == null || expiredAt > nowSeconds)
-  const expiredAtLabel = isMembershipActive
-    ? (expiredAt ? formatDateTime(expiredAt) : '长期有效')
-    : '开通后显示'
-  const deviceLimitLabel = isMembershipActive
-    ? formatDeviceLimit(subscribe?.device_limit ?? user?.device_limit)
+  const membership = getMembershipSnapshot(user, subscribe, nowSeconds)
+  const planName = membership.label
+  const expiredAtLabel = membership.isActive
+    ? (membership.expiredAt ? formatDateTime(membership.expiredAt) : '长期有效')
+    : '会员生效期间显示'
+  const deviceLimitLabel = membership.isActive
+    ? formatDeviceLimit(membership.deviceLimit)
     : '开通会员后显示'
   const totalTraffic = subscribe?.transfer_enable ?? user?.transfer_enable ?? 0
   const usedTraffic = (subscribe?.u ?? user?.u ?? 0) + (subscribe?.d ?? user?.d ?? 0)
@@ -146,7 +135,7 @@ export function DashboardPage() {
                     </div>
                     <div className='mt-2.5 text-base font-semibold text-slate-900 dark:text-foreground'>{expiredAtLabel}</div>
                     <div className='mt-auto pt-2 text-xs text-slate-500 dark:text-muted-foreground'>
-                      {isMembershipActive ? '建议提前处理续费' : '会员生效期间显示'}
+                      {membership.isActive ? '建议提前处理续费' : '会员生效期间显示'}
                     </div>
                   </div>
                 </div>
