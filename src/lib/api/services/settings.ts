@@ -53,11 +53,3 @@ export async function bindPhone(payload: BindPhonePayload) {
   const response = await apiClient.post<ApiEnvelope<{ phone: string }>>('/api/v1/user/phone/bind', payload);
   return response.data.data;
 }
-
-export async function resetSubscribeSecurity() {
-  if (appConfig.enableMock) {
-    return { success: true };
-  }
-  const response = await apiClient.get<ApiEnvelope<unknown>>('/api/v1/user/resetSecurity');
-  return response.data.data;
-}

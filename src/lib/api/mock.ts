@@ -155,7 +155,7 @@ export const mockPaymentMethods: PaymentMethod[] = [
 export const mockKnowledgeArticles: KnowledgeArticle[] = [
   { id: 1, title: '首次使用：3 分钟完成客户端配置', body: '第一步：进入客户端下载页，选择适合你设备的客户端。\n第二步：复制订阅链接或使用一键导入。\n第三步：导入完成后更新订阅并选择节点即可。', updated_at: 1712731200 },
   { id: 2, title: '订阅无法更新时的排查步骤', body: '请先检查网络连接、订阅地址是否失效、客户端是否开启必要权限。若仍失败，可尝试重新导入订阅或提交工单。', updated_at: 1712698920 },
-  { id: 3, title: '多设备登录与安全使用规范', body: '请勿共享账号；如怀疑订阅泄露，可前往设置页重置订阅信息。建议同时开启到期邮件提醒与流量邮件提醒。', updated_at: 1712613600 },
+  { id: 3, title: '多设备登录与安全使用规范', body: '请勿共享账号；建议同时开启到期邮件提醒与流量邮件提醒。', updated_at: 1712613600 },
 ];
 
 export const mockNotices: Notice[] = [

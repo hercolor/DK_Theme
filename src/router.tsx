@@ -4,12 +4,10 @@ import { AppShell } from '@/components/app-shell';
 import { AuthLayout } from '@/components/auth-layout';
 import { useAuth } from '@/features/auth/auth-context';
 
-const ClientsPage = lazy(() => import('@/pages/clients-page').then((module) => ({ default: module.ClientsPage })));
 const DashboardPage = lazy(() => import('@/pages/dashboard-page').then((module) => ({ default: module.DashboardPage })));
 const InvitePage = lazy(() => import('@/pages/invite-page').then((module) => ({ default: module.InvitePage })));
 const DownloadPage = lazy(() => import('@/pages/download-page').then((module) => ({ default: module.DownloadPage })));
 const HomePage = lazy(() => import('@/pages/home-page').then((module) => ({ default: module.HomePage })));
-const KnowledgePage = lazy(() => import('@/pages/knowledge-page').then((module) => ({ default: module.KnowledgePage })));
 const LoginPage = lazy(() => import('@/pages/login-page').then((module) => ({ default: module.LoginPage })));
 const NodeStatusPage = lazy(() => import('@/pages/node-status-page').then((module) => ({ default: module.NodeStatusPage })));
 const OrdersPage = lazy(() => import('@/pages/orders-page').then((module) => ({ default: module.OrdersPage })));
@@ -44,13 +42,11 @@ export function AppRouter() {
       </Route>
       <Route element={<ProtectedLayout />}>
         <Route path='/dashboard' element={<DashboardPage />} />
-        <Route path='/clients' element={<ClientsPage />} />
         <Route path='/plans' element={<PlansPage />} />
         <Route path='/node-status' element={<NodeStatusPage />} />
         <Route path='/orders' element={<OrdersPage />} />
         <Route path='/invite' element={<InvitePage />} />
         <Route path='/tickets' element={<TicketsPage />} />
-        <Route path='/knowledge' element={<KnowledgePage />} />
         <Route path='/settings' element={<SettingsPage />} />
       </Route>
       <Route path='*' element={<Navigate to={token ? '/dashboard' : '/'} replace />} />

@@ -32,8 +32,6 @@ export function FooterSection() {
           <div>
             <h4 className="font-medium text-gray-900 mb-6 tracking-wide text-sm">支持</h4>
             <ul className="space-y-4">
-              <li><Link to="/knowledge" className="text-gray-500 hover:text-blue-500 text-sm transition-colors">帮助中心</Link></li>
-              <li><a href="#" className="text-gray-500 hover:text-blue-500 text-sm transition-colors">配置教程</a></li>
               <li><Link to="/tickets" className="text-gray-500 hover:text-blue-500 text-sm transition-colors">提交工单</Link></li>
               <li><Link to="/node-status" className="text-gray-500 hover:text-blue-500 text-sm transition-colors">服务状态</Link></li>
             </ul>

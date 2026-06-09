@@ -1,23 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BellRing, KeyRound, RefreshCcw, ShieldCheck, Smartphone } from 'lucide-react'
+import { BellRing, KeyRound, ShieldCheck, Smartphone } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import {
   changePassword,
   bindPhone,
-  resetSubscribeSecurity,
   sendPhoneVerify,
   updateReminderSettings,
 } from '@/lib/api/services/settings'
@@ -98,7 +90,6 @@ export function SettingsPage() {
     phone_code: '',
   })
   const [phoneCountdown, setPhoneCountdown] = useState(0)
-  const [resetDialogOpen, setResetDialogOpen] = useState(false)
 
   useEffect(() => {
     const user = userQuery.data
@@ -178,19 +169,6 @@ export function SettingsPage() {
     },
     onError: (error) => {
       toast.error(getErrorMessage(error, '手机号绑定失败，请检查验证码'))
-    },
-  })
-
-  const resetSubscribeMutation = useMutation({
-    mutationFn: resetSubscribeSecurity,
-    onSuccess: async () => {
-      toast.success('订阅信息已重置，请重新导入订阅')
-      setResetDialogOpen(false)
-      await queryClient.invalidateQueries({ queryKey: ['settings-user'] })
-      setTimeout(() => window.location.reload(), 500)
-    },
-    onError: (error) => {
-      toast.error(getErrorMessage(error, '重置订阅信息失败，请稍后重试'))
     },
   })
 
@@ -424,50 +402,8 @@ export function SettingsPage() {
               </div>
             </CardContent>
           </Card>
-
-          <Card className='flex h-full flex-col border-rose-200/80 bg-white/96 shadow-lg shadow-slate-200/60 dark:border-rose-500/30 dark:bg-card dark:shadow-none'>
-            <SettingCardHeader
-              icon={<RefreshCcw className='size-5' />}
-              badge='高风险操作'
-              title='重置订阅信息'
-              description='如果订阅地址或 UUID 泄露，可重置订阅安全信息；重置后需重新导入订阅。'
-              danger
-            />
-            <CardContent className='flex flex-1 flex-col space-y-4 pt-0'>
-              <div className='rounded-3xl border border-dashed border-rose-200 bg-rose-50/60 p-5 text-sm leading-6 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'>
-                请仅在确认订阅信息泄露时使用。重置后旧订阅将失效，客户端需要重新导入新的订阅信息。
-              </div>
-              <div className='mt-auto flex flex-col gap-3 pt-2 sm:flex-row'>
-                <Button className='w-full rounded-full sm:w-auto' variant='destructive' onClick={() => setResetDialogOpen(true)}>
-                  重置订阅信息
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
-
-      <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
-        <DialogContent className='border-slate-200/90 bg-white/96 shadow-2xl shadow-slate-200/70 dark:border-border dark:bg-card dark:shadow-black/30'>
-          <DialogHeader>
-            <DialogTitle>确认重置订阅信息？</DialogTitle>
-            <DialogDescription>重置后你的 UUID 与订阅地址会变更，旧订阅将失效，需要在所有客户端重新导入。</DialogDescription>
-          </DialogHeader>
-          <div className='space-y-4'>
-            <div className='rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-sm leading-6 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'>
-              如果你不确定订阅是否泄露，请不要执行该操作。续费、连不上、客户端异常等场景通常不需要重置订阅信息。
-            </div>
-            <div className='flex flex-col gap-3 sm:flex-row'>
-              <Button className='w-full rounded-full sm:w-auto' variant='destructive' onClick={() => resetSubscribeMutation.mutate()} disabled={resetSubscribeMutation.isPending}>
-                {resetSubscribeMutation.isPending ? '重置中...' : '确认重置'}
-              </Button>
-              <Button variant='outline' className='w-full rounded-full bg-white/90 sm:w-auto dark:bg-transparent' onClick={() => setResetDialogOpen(false)}>
-                取消
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }
