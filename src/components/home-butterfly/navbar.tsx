@@ -26,7 +26,7 @@ export function Navbar() {
             <path d="M12 2C12 2 10 6 7 6C4 6 2 8 2 11C2 14 6 15 6 15C6 15 4 18 6 20C8 22 11 20 12 18C13 20 16 22 18 20C20 18 18 15 18 15C18 15 22 14 22 11C22 8 20 6 17 6C14 6 12 2 12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
-        <span className='text-xl font-bold tracking-tight text-gray-900'>蝴蝶VPN</span>
+        <span className='text-xl font-bold tracking-tight text-gray-900'>蝴蝶加速</span>
       </div>
 
       <nav className='relative z-10 hidden md:flex items-center gap-8'>

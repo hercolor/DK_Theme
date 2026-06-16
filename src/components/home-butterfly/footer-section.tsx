@@ -12,7 +12,7 @@ export function FooterSection() {
                   <path d="M12 2C12 2 10 6 7 6C4 6 2 8 2 11C2 14 6 15 6 15C6 15 4 18 6 20C8 22 11 20 12 18C13 20 16 22 18 20C20 18 18 15 18 15C18 15 22 14 22 11C22 8 20 6 17 6C14 6 12 2 12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
                 </svg>
               </div>
-              <span className='text-lg font-bold tracking-tight text-gray-900'>蝴蝶VPN</span>
+              <span className='text-lg font-bold tracking-tight text-gray-900'>蝴蝶加速</span>
             </div>
             <p className="text-gray-500 text-sm leading-relaxed mb-6 font-light max-w-xs">
               致力于为全球用户提供稳定、安全、高速的无边界网络访问体验。像蝴蝶一样，自由穿梭于数字世界。
@@ -50,7 +50,7 @@ export function FooterSection() {
 
         <div className="pt-8 border-t border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-gray-400 text-xs font-light">
-            &copy; {new Date().getFullYear()} 蝴蝶VPN. All rights reserved.
+            &copy; {new Date().getFullYear()} 蝴蝶加速. All rights reserved.
           </p>
           <div className="flex items-center gap-4">
             <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
