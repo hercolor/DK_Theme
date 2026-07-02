@@ -7,7 +7,7 @@ export function PricingSection() {
       <div className="container px-6 mx-auto lg:px-12 relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-20">
           <h2 className="text-3xl lg:text-4xl font-bold tracking-tight text-gray-900 mb-4">
-            轻盈起飞，<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#8B5CF6] to-[#60A5FA]">自由定价</span>
+            轻盈起飞，<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007AFF] to-[#38BDF8]">自由定价</span>
           </h2>
           <p className="text-gray-500 text-lg font-light">
             选择最适合您的流量方案，随时升级，无缝切换。
@@ -50,7 +50,7 @@ export function PricingSection() {
             transition={{ duration: 0.8, ease: "easeOut", delay: 0.1 }}
             className="w-full lg:w-1/3 relative z-20 p-8 rounded-[2.5rem] bg-gray-900 border border-gray-800 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.3)] lg:-mt-8 lg:mb-8"
           >
-            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#8B5CF6] via-[#60A5FA] to-[#67E8F9] rounded-t-[2.5rem]" />
+            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[#007AFF] via-[#38BDF8] to-[#67E8F9] rounded-t-[2.5rem]" />
             <div className="text-blue-400 font-medium tracking-wider text-sm mb-4">PRO (RECOMMENDED)</div>
             <div className="flex items-baseline gap-2 mb-8">
               <span className="text-5xl font-bold text-white">¥35</span>
@@ -85,7 +85,7 @@ export function PricingSection() {
             <ul className="space-y-4 mb-10">
               {['2000GB 极速流量', '不限制设备数量', '包含独立专线节点', '专属定制路由', '1v1 客户成功经理'].map((item, i) => (
                 <li key={i} className="flex items-center gap-3 text-gray-600 text-sm">
-                  <Check className="w-4 h-4 text-purple-500 shrink-0" />
+                  <Check className="w-4 h-4 text-[#007AFF] shrink-0" />
                   <span>{item}</span>
                 </li>
               ))}

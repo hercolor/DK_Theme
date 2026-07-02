@@ -10,8 +10,8 @@ export function HeroSection() {
     <section className="relative min-h-[90vh] pt-32 pb-20 overflow-hidden bg-[#FAFAFA] flex items-center">
       {/* Background Ambience */}
       <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute top-[-10%] right-[-5%] w-[800px] h-[800px] bg-[#EEF2FF] rounded-full blur-[120px] opacity-60 mix-blend-multiply" />
-        <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-[#F5F3FF] rounded-full blur-[100px] opacity-50 mix-blend-multiply" />
+        <div className="absolute top-[-10%] right-[-5%] w-[800px] h-[800px] bg-[#EFF6FF] rounded-full blur-[120px] opacity-60 mix-blend-multiply" />
+        <div className="absolute bottom-[-10%] left-[-10%] w-[600px] h-[600px] bg-[#EAF4FF] rounded-full blur-[100px] opacity-50 mix-blend-multiply" />
         <div className="absolute top-[20%] right-[20%] w-[400px] h-[400px] bg-[#E0F2FE] rounded-full blur-[80px] opacity-40 mix-blend-multiply" />
       </div>
 
@@ -34,7 +34,7 @@ export function HeroSection() {
 
             <h1 className="text-5xl lg:text-7xl font-bold tracking-tight text-gray-900 leading-[1.1] mb-6">
               像蝴蝶一样，<br/>
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#8B5CF6] to-[#60A5FA]">自由连接世界</span>
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007AFF] to-[#38BDF8]">自由连接世界</span>
             </h1>
 
             <p className="text-lg lg:text-xl text-gray-500 leading-relaxed mb-10 max-w-lg font-light">
@@ -63,7 +63,7 @@ export function HeroSection() {
                 <span>50+ 国家覆盖</span>
               </div>
               <div className="flex items-center gap-2">
-                <Zap className="w-4 h-4 text-purple-500" />
+                <Zap className="w-4 h-4 text-[#007AFF]" />
                 <span>99.9% 在线率</span>
               </div>
             </div>
@@ -92,7 +92,7 @@ export function HeroSection() {
               className="absolute top-[15%] right-[50%] w-[40%] h-[70%] rounded-[50px] rounded-r-2xl bg-gradient-to-br from-white/90 to-white/30 backdrop-blur-xl border border-white/60 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.08)] origin-right z-10"
               style={{ transformStyle: 'preserve-3d' }}
             >
-               <div className="absolute inset-4 rounded-[36px] rounded-r-xl border border-white/50 bg-gradient-to-b from-[#8B5CF6]/5 to-transparent" />
+               <div className="absolute inset-4 rounded-[36px] rounded-r-xl border border-white/50 bg-gradient-to-b from-[#007AFF]/5 to-transparent" />
             </motion.div>
 
             {/* Abstract Butterfly Wing 2 (Right) */}
@@ -106,7 +106,7 @@ export function HeroSection() {
               className="absolute top-[20%] left-[50%] w-[35%] h-[60%] rounded-[40px] rounded-l-2xl bg-gradient-to-bl from-white/90 to-white/30 backdrop-blur-xl border border-white/60 shadow-[0_30px_60px_-15px_rgba(96,165,250,0.15)] origin-left z-10"
               style={{ transformStyle: 'preserve-3d' }}
             >
-              <div className="absolute inset-4 rounded-[26px] rounded-l-xl border border-white/50 bg-gradient-to-b from-[#60A5FA]/5 to-transparent" />
+              <div className="absolute inset-4 rounded-[26px] rounded-l-xl border border-white/50 bg-gradient-to-b from-[#007AFF]/5 to-transparent" />
             </motion.div>
 
             {/* Floating UI Card - Speed */}
@@ -128,10 +128,10 @@ export function HeroSection() {
             <motion.div
               animate={{ y: [0, 15, 0] }}
               transition={{ duration: 6, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-              className="absolute bottom-[20%] right-0 p-4 rounded-2xl bg-white/90 backdrop-blur-xl border border-gray-100 shadow-[0_20px_40px_-10px_rgba(139,92,246,0.1)] flex items-center gap-4 z-20"
+              className="absolute bottom-[20%] right-0 p-4 rounded-2xl bg-white/90 backdrop-blur-xl border border-gray-100 shadow-[0_20px_40px_-10px_rgba(0,122,255,0.1)] flex items-center gap-4 z-20"
             >
-               <div className="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center">
-                <Shield className="w-5 h-5 text-purple-500" />
+               <div className="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center">
+                <Shield className="w-5 h-5 text-[#007AFF]" />
               </div>
               <div>
                 <div className="text-xs text-gray-500 font-medium">Protocol</div>
@@ -141,7 +141,7 @@ export function HeroSection() {
 
             {/* Center Connection Node */}
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-white shadow-[0_0_40px_rgba(96,165,250,0.5)] flex items-center justify-center z-30">
-              <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#8B5CF6] to-[#60A5FA] animate-pulse" />
+              <div className="w-5 h-5 rounded-full bg-gradient-to-tr from-[#007AFF] to-[#38BDF8] animate-pulse" />
             </div>
 
           </motion.div>

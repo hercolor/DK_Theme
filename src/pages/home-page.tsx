@@ -9,7 +9,7 @@ import { FooterSection } from '@/components/home-butterfly/footer-section'
 
 export function HomePage() {
   return (
-    <div className='min-h-screen bg-white text-gray-900 selection:bg-purple-100 selection:text-purple-900 overflow-x-hidden font-sans'>
+    <div className='min-h-screen bg-white text-gray-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden font-sans'>
       <Navbar />
       <main>
         <HeroSection />

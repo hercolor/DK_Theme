@@ -21,7 +21,7 @@ export function Navbar() {
 
       <div className='relative z-10 flex items-center gap-3'>
         {/* Abstract Butterfly Logo */}
-        <div className='flex items-center justify-center size-8 rounded-xl bg-gradient-to-tr from-[#8B5CF6] to-[#60A5FA] shadow-[0_4px_20px_-4px_rgba(139,92,246,0.5)]'>
+        <div className='flex items-center justify-center size-8 rounded-xl bg-gradient-to-tr from-[#007AFF] to-[#38BDF8] shadow-[0_4px_20px_-4px_rgba(0,122,255,0.5)]'>
           <svg className="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 2C12 2 10 6 7 6C4 6 2 8 2 11C2 14 6 15 6 15C6 15 4 18 6 20C8 22 11 20 12 18C13 20 16 22 18 20C20 18 18 15 18 15C18 15 22 14 22 11C22 8 20 6 17 6C14 6 12 2 12 2Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>

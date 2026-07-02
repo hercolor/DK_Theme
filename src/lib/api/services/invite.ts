@@ -78,13 +78,6 @@ function normalizeInviteStat(data: RawInviteFetchData): InviteStat {
   }
 }
 
-async function requestInviteCode(method: 'get' | 'post') {
-  if (method === 'get') {
-    return apiClient.get<ApiEnvelope<InviteSaveResult>>('/api/v1/user/invite/save')
-  }
-  return apiClient.post<ApiEnvelope<InviteSaveResult>>('/api/v1/user/invite/save', {})
-}
-
 function normalizeInviteSaveResponse(response: ApiEnvelope<InviteSaveResult>) {
   const errorMessage = getApiErrorMessage(response, '生成邀请码失败')
   if (errorMessage) {
@@ -117,18 +110,9 @@ export async function generateInviteCode() {
   if (appConfig.enableMock) return { success: true }
 
   try {
-    const response = await requestInviteCode('get')
+    const response = await apiClient.post<ApiEnvelope<InviteSaveResult>>('/api/v1/user/invite/save', {})
     return normalizeInviteSaveResponse(response.data)
   } catch (error) {
-    if (axios.isAxiosError(error) && [400, 404, 405].includes(error.response?.status ?? 0)) {
-      try {
-        const fallbackResponse = await requestInviteCode('post')
-        return normalizeInviteSaveResponse(fallbackResponse.data)
-      } catch (fallbackError) {
-        throw new Error(getAxiosErrorMessage(fallbackError, '生成邀请码失败'))
-      }
-    }
-
     throw new Error(getAxiosErrorMessage(error, '生成邀请码失败'))
   }
 }

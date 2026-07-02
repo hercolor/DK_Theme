@@ -9,7 +9,7 @@ export function DownloadPage() {
   }, [])
 
   return (
-    <div className='min-h-screen bg-white text-gray-900 selection:bg-purple-100 selection:text-purple-900 overflow-x-hidden font-sans flex flex-col'>
+    <div className='min-h-screen bg-white text-gray-900 selection:bg-blue-100 selection:text-blue-900 overflow-x-hidden font-sans flex flex-col'>
       <Navbar />
       <main className="flex-1 pt-20 flex flex-col justify-center bg-[#FAFAFA]">
         <DownloadSection />

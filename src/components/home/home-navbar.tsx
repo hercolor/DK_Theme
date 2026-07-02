@@ -46,7 +46,7 @@ export function HomeNavbar() {
         <div className='flex items-center gap-10'>
           <Link to='/' className='flex items-center gap-2'>
             <BrandLogo className='size-8' />
-            <span className='text-lg font-semibold tracking-tight'>DK</span>
+            <span className='text-lg font-semibold tracking-tight'>蝴蝶加速</span>
           </Link>
 
           <nav className='hidden items-center gap-8 md:flex'>

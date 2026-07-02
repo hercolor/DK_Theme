@@ -35,26 +35,14 @@ function normalizeNodeStatus(item: RawNodeStatus, index: number): NodeStatus {
         ? ['1', 'true', 'online', 'available', 'ok', 'healthy'].includes(statusValue.toLowerCase())
         : true
 
-  const latency =
-    toNumber(item.latency) ??
-    toNumber(item.ping) ??
-    toNumber(item.avg_ping) ??
-    toNumber(item.delay)
-
-  const load =
-    toNumber(item.load) ??
-    toNumber(item.cpu_load) ??
-    toNumber(item.utilization)
-
-  const loss =
-    toNumber(item.loss) ??
-    toNumber(item.packet_loss)
-
+  // 后端 NodeResource 真实字段为 last_check_at；其余键名为历史兼容兜底。
+  // 读不到真实检测时间时返回 null，让页面如实显示“暂无检测记录”，
+  // 而不是伪装成“刚刚检测”。
   const lastChecked =
+    toNumber(item.last_check_at) ??
     toNumber(item.last_checked) ??
     toNumber(item.lastCheckAt) ??
-    toNumber(item.updated_at) ??
-    Math.floor(Date.now() / 1000)
+    toNumber(item.updated_at)
 
   const tags = Array.isArray(item.tags)
     ? item.tags.map((entry) => toStringValue(entry)).filter(Boolean) as string[]
@@ -69,11 +57,7 @@ function normalizeNodeStatus(item: RawNodeStatus, index: number): NodeStatus {
     tags,
     rate: toNumber(item.rate),
     online,
-    latency,
-    load,
-    loss,
     last_checked: lastChecked,
-    remarks: toStringValue(item.remarks) ?? toStringValue(item.description),
   }
 }
 

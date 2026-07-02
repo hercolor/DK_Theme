@@ -32,7 +32,7 @@ export function DownloadSection() {
       <div className="container px-6 mx-auto lg:px-12 relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-20">
           <h2 className="text-3xl lg:text-4xl font-bold tracking-tight text-gray-900 mb-4">
-            任何设备，<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#8B5CF6] to-[#60A5FA]">随时随地</span>
+            任何设备，<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007AFF] to-[#38BDF8]">随时随地</span>
           </h2>
           <p className="text-gray-500 text-lg font-light">
             下载后台配置的最新版客户端，一键连接，全端同步。
@@ -40,8 +40,8 @@ export function DownloadSection() {
         </div>
 
         <div className="relative max-w-5xl mx-auto h-[400px] flex items-center justify-center">
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-gradient-to-tr from-purple-50 to-blue-50 border border-white shadow-[0_0_60px_rgba(96,165,250,0.15)] flex items-center justify-center z-20">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#8B5CF6] to-[#60A5FA] blur-[2px]" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full bg-gradient-to-tr from-blue-50 to-blue-50 border border-white shadow-[0_0_60px_rgba(96,165,250,0.15)] flex items-center justify-center z-20">
+            <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-[#007AFF] to-[#38BDF8] blur-[2px]" />
           </div>
 
           {devices.map((device, i) => {

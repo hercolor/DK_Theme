@@ -3,7 +3,7 @@ import { ShieldCheck, Zap, Lock } from 'lucide-react'
 
 export function ProtocolSection() {
   const protocols = [
-    { name: 'Xray', desc: '新一代穿透协议，轻量高效', icon: Zap, color: 'text-purple-500' },
+    { name: 'Xray', desc: '新一代穿透协议，轻量高效', icon: Zap, color: 'text-[#007AFF]' },
     { name: 'Trojan', desc: '强大的抗干扰能力，极致隐蔽', icon: ShieldCheck, color: 'text-blue-500' },
     { name: 'V2Ray', desc: '成熟稳定的多功能代理核心', icon: Lock, color: 'text-cyan-500' },
   ]
@@ -13,7 +13,7 @@ export function ProtocolSection() {
       <div className="container px-6 mx-auto lg:px-12 relative z-10">
         <div className="text-center max-w-2xl mx-auto mb-16">
           <h2 className="text-3xl lg:text-4xl font-bold tracking-tight text-gray-900 mb-4">
-            全协议<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#8B5CF6] to-[#60A5FA]">无缝支持</span>
+            全协议<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#007AFF] to-[#38BDF8]">无缝支持</span>
           </h2>
           <p className="text-gray-500 text-lg font-light">
             摒弃繁琐设置，我们在底层为您智能调度最适合当前网络环境的安全协议。
