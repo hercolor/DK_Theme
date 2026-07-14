@@ -1,22 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BellRing, KeyRound, RefreshCcw, ShieldCheck } from 'lucide-react'
+import { BellRing, KeyRound, ShieldCheck, Smartphone } from 'lucide-react'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/page-header'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import {
   changePassword,
-  resetSubscribeSecurity,
+  bindPhone,
+  sendPhoneVerify,
   updateReminderSettings,
 } from '@/lib/api/services/settings'
 import { getUserInfo } from '@/lib/api/services/user'
@@ -26,6 +20,11 @@ type PasswordForm = {
   old_password: string
   new_password: string
   new_password_2: string
+}
+
+type PhoneForm = {
+  phone: string
+  phone_code: string
 }
 
 function getErrorMessage(error: unknown, fallback: string) {
@@ -86,14 +85,35 @@ export function SettingsPage() {
   })
   const [remindExpire, setRemindExpire] = useState(true)
   const [remindTraffic, setRemindTraffic] = useState(true)
-  const [resetDialogOpen, setResetDialogOpen] = useState(false)
+  const [phoneForm, setPhoneForm] = useState<PhoneForm>({
+    phone: '',
+    phone_code: '',
+  })
+  const [phoneCountdown, setPhoneCountdown] = useState(0)
 
   useEffect(() => {
     const user = userQuery.data
     if (!user) return
-    setRemindExpire(user.remind_expire !== 0)
-    setRemindTraffic(user.remind_traffic !== 0)
+    let cancelled = false
+    window.queueMicrotask(() => {
+      if (cancelled) return
+      setRemindExpire(user.remind_expire !== 0)
+      setRemindTraffic(user.remind_traffic !== 0)
+      setPhoneForm((current) => ({
+        ...current,
+        phone: current.phone || user.phone || '',
+      }))
+    })
+    return () => {
+      cancelled = true
+    }
   }, [userQuery.data])
+
+  useEffect(() => {
+    if (phoneCountdown <= 0) return
+    const timer = window.setTimeout(() => setPhoneCountdown((value) => value - 1), 1000)
+    return () => window.clearTimeout(timer)
+  }, [phoneCountdown])
 
   const passwordMutation = useMutation({
     mutationFn: changePassword,
@@ -126,21 +146,38 @@ export function SettingsPage() {
     },
   })
 
-  const resetSubscribeMutation = useMutation({
-    mutationFn: resetSubscribeSecurity,
-    onSuccess: async () => {
-      toast.success('订阅信息已重置，请重新导入订阅')
-      setResetDialogOpen(false)
-      await queryClient.invalidateQueries({ queryKey: ['settings-user'] })
-      setTimeout(() => window.location.reload(), 500)
+  const sendPhoneVerifyMutation = useMutation({
+    mutationFn: sendPhoneVerify,
+    onSuccess: () => {
+      setPhoneCountdown(60)
+      toast.success('手机验证码已发送')
     },
     onError: (error) => {
-      toast.error(getErrorMessage(error, '重置订阅信息失败，请稍后重试'))
+      toast.error(getErrorMessage(error, '手机验证码发送失败，请稍后重试'))
+    },
+  })
+
+  const bindPhoneMutation = useMutation({
+    mutationFn: bindPhone,
+    onSuccess: (data, variables) => {
+      const nextPhone = data?.phone || variables.phone
+      queryClient.setQueryData<UserInfo | undefined>(['settings-user'], (current) => current
+        ? { ...current, phone: nextPhone }
+        : current)
+      setPhoneForm({ phone: nextPhone, phone_code: '' })
+      toast.success('手机号已绑定')
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, '手机号绑定失败，请检查验证码'))
     },
   })
 
   function handlePasswordChange<K extends keyof PasswordForm>(key: K, value: PasswordForm[K]) {
     setPasswordForm((current) => ({ ...current, [key]: value }))
+  }
+
+  function handlePhoneChange<K extends keyof PhoneForm>(key: K, value: PhoneForm[K]) {
+    setPhoneForm((current) => ({ ...current, [key]: value }))
   }
 
   function handleSubmitPassword() {
@@ -162,6 +199,25 @@ export function SettingsPage() {
       remind_expire: remindExpire ? 1 : 0,
       remind_traffic: remindTraffic ? 1 : 0,
     })
+  }
+
+  function handleSendPhoneVerify() {
+    const phone = phoneForm.phone.trim()
+    if (!phone) {
+      toast.error('请输入手机号')
+      return
+    }
+    sendPhoneVerifyMutation.mutate({ phone })
+  }
+
+  function handleBindPhone() {
+    const phone = phoneForm.phone.trim()
+    const phoneCode = phoneForm.phone_code.trim()
+    if (!phone || !phoneCode) {
+      toast.error('请输入手机号和验证码')
+      return
+    }
+    bindPhoneMutation.mutate({ phone, phone_code: phoneCode })
   }
 
   return (
@@ -267,6 +323,59 @@ export function SettingsPage() {
 
           <Card className='flex h-full flex-col border-slate-200/90 bg-white/96 shadow-lg shadow-slate-200/60 dark:border-border/70 dark:bg-card dark:shadow-none'>
             <SettingCardHeader
+              icon={<Smartphone className='size-5' />}
+              badge={userQuery.data?.phone ? '已绑定' : '未绑定'}
+              title='绑定手机号'
+              description='手机号只能在登录后绑定，绑定成功后可使用邮箱或手机号登录。'
+            />
+            <CardContent className='flex flex-1 flex-col space-y-4 pt-0'>
+              <div className='rounded-3xl border border-slate-200/80 bg-slate-50/85 p-5 dark:border-border/70 dark:bg-background/35'>
+                <div className='text-sm text-slate-500 dark:text-muted-foreground'>当前手机号</div>
+                <div className='mt-2 break-all text-lg font-semibold text-slate-900 dark:text-foreground'>{userQuery.data?.phone || '未绑定'}</div>
+              </div>
+              <div className='space-y-2'>
+                <div className='text-sm font-medium text-slate-900 dark:text-foreground'>手机号</div>
+                <Input
+                  type='tel'
+                  value={phoneForm.phone}
+                  onChange={(event) => handlePhoneChange('phone', event.target.value)}
+                  placeholder='请输入手机号'
+                  autoComplete='tel'
+                  className='rounded-2xl border-slate-200/80 bg-white/90 shadow-sm dark:border-border/70 dark:bg-input/30'
+                />
+              </div>
+              <div className='space-y-2'>
+                <div className='flex items-center justify-between gap-3'>
+                  <div className='text-sm font-medium text-slate-900 dark:text-foreground'>短信验证码</div>
+                  <Button
+                    type='button'
+                    variant='link'
+                    className='h-8 rounded-full px-3 text-sm text-primary/90 hover:bg-primary/8 disabled:bg-muted/50 disabled:text-muted-foreground'
+                    disabled={sendPhoneVerifyMutation.isPending || phoneCountdown > 0}
+                    onClick={handleSendPhoneVerify}
+                  >
+                    {phoneCountdown > 0 ? `${phoneCountdown}s 后重发` : sendPhoneVerifyMutation.isPending ? '发送中...' : '发送验证码'}
+                  </Button>
+                </div>
+                <Input
+                  value={phoneForm.phone_code}
+                  onChange={(event) => handlePhoneChange('phone_code', event.target.value)}
+                  placeholder='请输入短信验证码'
+                  inputMode='numeric'
+                  autoComplete='one-time-code'
+                  className='rounded-2xl border-slate-200/80 bg-white/90 shadow-sm dark:border-border/70 dark:bg-input/30'
+                />
+              </div>
+              <div className='mt-auto flex flex-col gap-3 pt-2 sm:flex-row'>
+                <Button className='w-full rounded-full sm:w-auto' onClick={handleBindPhone} disabled={bindPhoneMutation.isPending}>
+                  {bindPhoneMutation.isPending ? '绑定中...' : userQuery.data?.phone ? '更换手机号' : '绑定手机号'}
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className='flex h-full flex-col border-slate-200/90 bg-white/96 shadow-lg shadow-slate-200/60 dark:border-border/70 dark:bg-card dark:shadow-none'>
+            <SettingCardHeader
               icon={<ShieldCheck className='size-5' />}
               badge='账户概览'
               title='当前设置状态'
@@ -276,6 +385,10 @@ export function SettingsPage() {
               <div className='rounded-3xl border border-slate-200/80 bg-slate-50/85 p-5 dark:border-border/70 dark:bg-background/35'>
                 <div className='text-sm text-slate-500 dark:text-muted-foreground'>账户邮箱</div>
                 <div className='mt-2 break-all text-lg font-semibold text-slate-900 dark:text-foreground'>{userQuery.data?.email ?? '--'}</div>
+              </div>
+              <div className='rounded-3xl border border-slate-200/80 bg-slate-50/85 p-5 dark:border-border/70 dark:bg-background/35'>
+                <div className='text-sm text-slate-500 dark:text-muted-foreground'>绑定手机号</div>
+                <div className='mt-2 break-all text-lg font-semibold text-slate-900 dark:text-foreground'>{userQuery.data?.phone || '未绑定'}</div>
               </div>
               <div className='grid gap-3 sm:grid-cols-2'>
                 <div className='rounded-3xl border border-slate-200/80 bg-slate-50/85 p-5 dark:border-border/70 dark:bg-background/35'>
@@ -289,50 +402,8 @@ export function SettingsPage() {
               </div>
             </CardContent>
           </Card>
-
-          <Card className='flex h-full flex-col border-rose-200/80 bg-white/96 shadow-lg shadow-slate-200/60 dark:border-rose-500/30 dark:bg-card dark:shadow-none'>
-            <SettingCardHeader
-              icon={<RefreshCcw className='size-5' />}
-              badge='高风险操作'
-              title='重置订阅信息'
-              description='如果订阅地址或 UUID 泄露，可重置订阅安全信息；重置后需重新导入订阅。'
-              danger
-            />
-            <CardContent className='flex flex-1 flex-col space-y-4 pt-0'>
-              <div className='rounded-3xl border border-dashed border-rose-200 bg-rose-50/60 p-5 text-sm leading-6 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'>
-                请仅在确认订阅信息泄露时使用。重置后旧订阅将失效，客户端需要重新导入新的订阅信息。
-              </div>
-              <div className='mt-auto flex flex-col gap-3 pt-2 sm:flex-row'>
-                <Button className='w-full rounded-full sm:w-auto' variant='destructive' onClick={() => setResetDialogOpen(true)}>
-                  重置订阅信息
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
         </div>
       </div>
-
-      <Dialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
-        <DialogContent className='border-slate-200/90 bg-white/96 shadow-2xl shadow-slate-200/70 dark:border-border dark:bg-card dark:shadow-black/30'>
-          <DialogHeader>
-            <DialogTitle>确认重置订阅信息？</DialogTitle>
-            <DialogDescription>重置后你的 UUID 与订阅地址会变更，旧订阅将失效，需要在所有客户端重新导入。</DialogDescription>
-          </DialogHeader>
-          <div className='space-y-4'>
-            <div className='rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-sm leading-6 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-200'>
-              如果你不确定订阅是否泄露，请不要执行该操作。续费、连不上、客户端异常等场景通常不需要重置订阅信息。
-            </div>
-            <div className='flex flex-col gap-3 sm:flex-row'>
-              <Button className='w-full rounded-full sm:w-auto' variant='destructive' onClick={() => resetSubscribeMutation.mutate()} disabled={resetSubscribeMutation.isPending}>
-                {resetSubscribeMutation.isPending ? '重置中...' : '确认重置'}
-              </Button>
-              <Button variant='outline' className='w-full rounded-full bg-white/90 sm:w-auto dark:bg-transparent' onClick={() => setResetDialogOpen(false)}>
-                取消
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   )
 }

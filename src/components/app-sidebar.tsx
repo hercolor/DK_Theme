@@ -1,13 +1,11 @@
 import * as React from "react"
 import { Link, useNavigate } from 'react-router-dom'
 import {
-  IconBook,
   IconBrandTelegram,
   IconCreditCard,
   IconDashboard,
   IconInnerShadowTop,
   IconLifebuoy,
-  IconLink,
   IconPercentage,
   IconReceipt,
   IconRoute,
@@ -55,12 +53,6 @@ function SupportDialog({
     navigate('/tickets')
   }
 
-  const handleKnowledgeRedirect = () => {
-    onOpenChange(false)
-    startNavigationProgress()
-    navigate('/knowledge')
-  }
-
   return (
     <>
       <Dialog open={open} onOpenChange={onOpenChange}>
@@ -72,7 +64,7 @@ function SupportDialog({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4 pt-2 md:grid-cols-3 md:items-stretch">
+          <div className="grid gap-4 pt-2 md:grid-cols-2 md:items-stretch">
             <div className="rounded-2xl border border-border bg-muted/30 p-4 md:h-full">
               <div className="mb-3 flex items-center justify-center gap-2 text-center text-sm font-medium">
                 <IconBrandTelegram className="size-4 text-primary" />
@@ -119,20 +111,6 @@ function SupportDialog({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-border bg-muted/30 p-4 md:flex md:h-full md:flex-col">
-              <div className="mb-3 flex items-center justify-center gap-2 text-center text-sm font-medium">
-                <IconBook className="size-4 text-primary" />
-                帮助文档
-              </div>
-              <div className="space-y-3 text-sm text-muted-foreground md:flex md:flex-1 md:flex-col md:justify-between md:space-y-4">
-                <p>
-                  可先查看使用文档与常见问题，再决定是否提交工单。
-                </p>
-                <Button className="w-full" variant="outline" onClick={handleKnowledgeRedirect}>
-                  前往帮助文档
-                </Button>
-              </div>
-            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -172,14 +150,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain
           items={[
             { title: "用户中心", url: "/dashboard", icon: IconDashboard },
-            { title: "订阅中心", url: "/clients", icon: IconLink },
             { title: "订购套餐", url: "/plans", icon: IconCreditCard },
             { title: "节点状态", url: "/node-status", icon: IconRoute },
             { title: "订单中心", url: "/orders", icon: IconReceipt },
             { title: "邀请返利", url: "/invite", icon: IconPercentage },
             { title: "工单支持", url: "/tickets", icon: IconTicket },
             { title: "安全中心", url: "/settings", icon: IconShieldLock },
-            { title: "帮助文档", url: "/knowledge", icon: IconBook },
             { title: "获取支持", icon: IconLifebuoy, onClick: () => setSupportOpen(true) },
           ]}
         />

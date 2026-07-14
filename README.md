@@ -13,7 +13,7 @@
 
 - 支持自定义站点名
 - 支持自定义后端地址
-- 支持 mock 模式本地预览
+- 支持 mock 模式本地预览（生产构建默认关闭）
 - 支持自定义 Telegram 联系方式
 - 支持自定义客户端下载链接
 - 主题文件不含广告和任何牛皮癣内容
@@ -35,6 +35,7 @@ npm run dev
 ```bash
 npm install
 cp .env.example .env
+# 构建前必须把 VITE_API_BASE_URL 改成真实生产 API，并保持 VITE_ENABLE_MOCK=false
 npm run build
 ```
 
@@ -57,9 +58,9 @@ npm run export:release
 示例：
 
 ```env
-VITE_APP_NAME=Site Name
-VITE_API_BASE_URL=/
-VITE_ENABLE_MOCK=true
+VITE_APP_NAME=蝴蝶加速
+VITE_API_BASE_URL=https://your-api-domain.com
+VITE_ENABLE_MOCK=false
 
 VITE_SUPPORT_TELEGRAM_CONTACT_LABEL=@your_support
 VITE_SUPPORT_TELEGRAM_CONTACT_URL=https://t.me/your_support
@@ -70,7 +71,7 @@ VITE_NODE_STATUS_API_PATH=/api/v1/user/server/fetch
 VITE_NODE_STATUS_REFRESH_INTERVAL_MS=15000
 ```
 
-下载链接也支持通过 `.env` 里的 `VITE_DOWNLOAD_*` 变量覆盖。
+下载链接也支持通过 `.env` 里的 `VITE_DOWNLOAD_*` 变量覆盖。生产构建会先执行环境校验：mock 开启、API 为空、`/`、localhost 或示例域名都会失败。
 
 ## 改成你自己的站点
 
@@ -111,7 +112,7 @@ server {
 1. 检查页面标题和侧边栏品牌名是否变化
 2. 打开浏览器 Network，确认请求是否发往你自己的 `VITE_API_BASE_URL`
 3. 如果仍显示演示数据，请确认 `VITE_ENABLE_MOCK=false`
-4. 运行 `npm run build`，确认成功产出 `dist/`
+4. 运行 `npm run build`，确认环境校验通过并成功产出 `dist/`
 
 ## 主题定制 / 技术咨询
 

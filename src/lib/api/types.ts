@@ -4,19 +4,35 @@ export type ApiEnvelope<T> = {
   status?: string | number;
 };
 
+export type AppApiEnvelope<T> = {
+  ok?: boolean;
+  data?: T;
+  message?: string;
+};
+
 export type AuthPayload = {
   auth_data: string;
 };
 
 export type UserInfo = {
   email: string;
+  phone?: string | null;
   balance: number;
   commission_balance?: number;
   avatar_url?: string | null;
   plan?: string | null;
+  plan_id?: number | null;
+  plan_name?: string | null;
+  membership_status?: 'expired' | 'normal' | 'month' | 'quarter' | 'year' | string | null;
+  membership_label?: string | null;
+  subscription_status?: string | null;
+  is_member?: boolean;
+  can_connect?: boolean;
   expired_at?: number | null;
   transfer_enable?: number;
+  u?: number;
   d?: number;
+  device_limit?: number | null;
   remind_expire?: number | boolean;
   remind_traffic?: number | boolean;
 };
@@ -25,9 +41,18 @@ export type SubscribeInfo = {
   subscribe_url: string;
   token?: string;
   transfer_enable?: number;
+  u?: number;
   d?: number;
   expired_at?: number | null;
   plan?: string | null;
+  plan_id?: number | null;
+  plan_name?: string | null;
+  membership_status?: 'expired' | 'normal' | 'month' | 'quarter' | 'year' | string | null;
+  membership_label?: string | null;
+  subscription_status?: string | null;
+  is_member?: boolean;
+  can_connect?: boolean;
+  device_limit?: number | null;
 };
 
 export type Plan = {
@@ -96,6 +121,64 @@ export type Notice = {
   title: string;
   content: string;
   created_at?: number;
+};
+
+export type AppDashboardPayload = {
+  session_summary?: {
+    user?: {
+      email?: string;
+      avatar_url?: string | null;
+    } | null;
+  } | null;
+  subscription_summary?: {
+    expired_at?: number | null;
+    next_reset_at?: number | null;
+    device_limit?: number | null;
+  } | null;
+  traffic_summary?: {
+    upload?: number;
+    download?: number;
+    used?: number;
+    total?: number;
+    remaining?: number;
+    usage_percent?: number;
+  } | null;
+  orders_summary?: {
+    unpaid_count?: number;
+    pending_count?: number;
+  } | null;
+  tickets_summary?: {
+    open_count?: number;
+  } | null;
+  notices?: Notice[];
+};
+
+export type AppDashboardOverlay = {
+  user: {
+    email?: string;
+    avatar_url?: string | null;
+  };
+  subscription: {
+    expired_at?: number | null;
+    next_reset_at?: number | null;
+    device_limit?: number | null;
+  };
+  traffic: {
+    upload?: number;
+    download?: number;
+    used?: number;
+    total?: number;
+    remaining?: number;
+    usage_percent?: number;
+  };
+  orders: {
+    unpaid_count?: number;
+    pending_count?: number;
+  };
+  tickets: {
+    open_count?: number;
+  };
+  notices: Notice[];
 };
 
 export type Ticket = {

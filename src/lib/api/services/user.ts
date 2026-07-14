@@ -8,15 +8,19 @@ type RawSubscribeInfo = Omit<SubscribeInfo, 'plan'> & {
 }
 
 function normalizeUserInfo(user: UserInfo): UserInfo {
-  return user
+  return {
+    ...user,
+    plan: user.membership_label ?? user.plan ?? user.plan_name ?? null,
+  }
 }
 
 function normalizeSubscribeInfo(subscribe: RawSubscribeInfo): SubscribeInfo {
+  const rawPlan = typeof subscribe.plan === 'string'
+    ? subscribe.plan
+    : subscribe.plan?.name ?? null
   return {
     ...subscribe,
-    plan: typeof subscribe.plan === 'string'
-      ? subscribe.plan
-      : subscribe.plan?.name ?? null,
+    plan: subscribe.membership_label ?? rawPlan ?? subscribe.plan_name ?? null,
   }
 }
 

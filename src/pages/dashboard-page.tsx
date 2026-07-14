@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -10,6 +10,7 @@ import {
 import { useAuth } from '@/features/auth/auth-context'
 import { getTrafficLogs } from '@/lib/api/services/traffic'
 import { formatBytes, formatCurrency, formatDateTime } from '@/lib/format'
+import { formatDeviceLimit, getMembershipSnapshot } from '@/lib/membership'
 import { Activity, CalendarClock, CreditCard, Gauge, Layers3, Sparkles, TrendingUp, Zap } from 'lucide-react'
 
 const SectionCards = lazy(() => import('@/components/section-cards').then((module) => ({ default: module.SectionCards })))
@@ -68,13 +69,20 @@ function formatDashboardUpdatedAt(date: Date) {
 
 export function DashboardPage() {
   const { user, subscribe } = useAuth()
+  const [nowSeconds] = useState(() => Math.floor(Date.now() / 1000))
   const trafficLogsQuery = useQuery({ queryKey: ['traffic-logs'], queryFn: getTrafficLogs })
   const trafficLogs = trafficLogsQuery.data ?? []
 
-  const planName = subscribe?.plan ?? user?.plan ?? '--'
-  const expiredAt = subscribe?.expired_at ?? user?.expired_at
+  const membership = getMembershipSnapshot(user, subscribe, nowSeconds)
+  const planName = membership.label
+  const expiredAtLabel = membership.isActive
+    ? (membership.expiredAt ? formatDateTime(membership.expiredAt) : '长期有效')
+    : '会员生效期间显示'
+  const deviceLimitLabel = membership.isActive
+    ? formatDeviceLimit(membership.deviceLimit)
+    : '开通会员后显示'
   const totalTraffic = subscribe?.transfer_enable ?? user?.transfer_enable ?? 0
-  const usedTraffic = subscribe?.d ?? user?.d ?? 0
+  const usedTraffic = (subscribe?.u ?? user?.u ?? 0) + (subscribe?.d ?? user?.d ?? 0)
   const remainingTraffic = Math.max(totalTraffic - usedTraffic, 0)
   const usageRate = totalTraffic > 0 ? Math.min(100, Math.round((usedTraffic / totalTraffic) * 100)) : 0
   const balance = user?.balance ?? 0
@@ -116,7 +124,7 @@ export function DashboardPage() {
                       <Layers3 className='size-3.5' /> 当前套餐
                     </div>
                     <div className='mt-2.5 text-base font-semibold text-slate-900 dark:text-foreground'>{planName}</div>
-                    <div className='mt-auto pt-2 text-xs text-slate-500 dark:text-muted-foreground'>当前订阅周期</div>
+                    <div className='mt-auto pt-2 text-xs text-slate-500 dark:text-muted-foreground'>{deviceLimitLabel}</div>
                   </div>
                 </div>
 
@@ -125,8 +133,10 @@ export function DashboardPage() {
                     <div className='flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.14em] text-slate-500 dark:text-muted-foreground'>
                       <CalendarClock className='size-3.5' /> 到期时间
                     </div>
-                    <div className='mt-2.5 text-base font-semibold text-slate-900 dark:text-foreground'>{formatDateTime(expiredAt)}</div>
-                    <div className='mt-auto pt-2 text-xs text-slate-500 dark:text-muted-foreground'>建议提前处理续费</div>
+                    <div className='mt-2.5 text-base font-semibold text-slate-900 dark:text-foreground'>{expiredAtLabel}</div>
+                    <div className='mt-auto pt-2 text-xs text-slate-500 dark:text-muted-foreground'>
+                      {membership.isActive ? '建议提前处理续费' : '会员生效期间显示'}
+                    </div>
                   </div>
                 </div>
 

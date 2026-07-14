@@ -1,7 +1,8 @@
 export const appConfig = {
-  appName: import.meta.env.VITE_APP_NAME || 'Site Name',
+  appName: import.meta.env.VITE_APP_NAME || '蝴蝶加速',
   apiBaseUrl: import.meta.env.VITE_API_BASE_URL || '/',
-  enableMock: String(import.meta.env.VITE_ENABLE_MOCK ?? 'true') !== 'false',
+  enableMock: String(import.meta.env.VITE_ENABLE_MOCK ?? 'false') !== 'false',
+  enableAppBff: String(import.meta.env.VITE_ENABLE_APP_BFF ?? 'false') === 'true',
   support: {
     telegramContactLabel: import.meta.env.VITE_SUPPORT_TELEGRAM_CONTACT_LABEL || '@your_support',
     telegramContactUrl: import.meta.env.VITE_SUPPORT_TELEGRAM_CONTACT_URL || 'https://t.me/your_support',
@@ -13,6 +14,11 @@ export const appConfig = {
     refreshIntervalMs: Number(import.meta.env.VITE_NODE_STATUS_REFRESH_INTERVAL_MS || 15000),
   },
   downloads: {
+    official: {
+      windows: import.meta.env.VITE_DOWNLOAD_OFFICIAL_WINDOWS || '',
+      macos: import.meta.env.VITE_DOWNLOAD_OFFICIAL_MACOS || '',
+      android: import.meta.env.VITE_DOWNLOAD_OFFICIAL_ANDROID || '',
+    },
     v2rayN: {
       windows:
         import.meta.env.VITE_DOWNLOAD_V2RAYN_WINDOWS ||
