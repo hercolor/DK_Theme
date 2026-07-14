@@ -8,7 +8,7 @@ import {
   type LoginInput,
   type RegisterInput,
 } from '@/lib/api/services/auth';
-import { getSubscribeInfo, getUserInfo } from '@/lib/api/services/user';
+import { hydrateUserSession } from '@/lib/api/services/user';
 import { AUTH_STATE_EVENT, tokenStorage } from '@/lib/storage';
 
 type AuthContextValue = {
@@ -29,22 +29,6 @@ function getHttpStatus(error: unknown) {
   return (error as { response?: { status?: number } }).response?.status;
 }
 
-function isSubscriptionUnavailableError(error: unknown) {
-  const status = getHttpStatus(error);
-  if (status === 403) return true;
-
-  const message = typeof error === 'object' && error !== null && 'response' in error
-    ? (error as { response?: { data?: { message?: unknown } } }).response?.data?.message
-    : undefined;
-  const text = message?.toString().toLowerCase() ?? '';
-  return text.includes('expired')
-    || text.includes('subscription')
-    || text.includes('traffic')
-    || text.includes('到期')
-    || text.includes('过期')
-    || text.includes('流量');
-}
-
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(tokenStorage.get());
   const [user, setUser] = useState<UserInfo | null>(null);
@@ -61,8 +45,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
 
     let nextUser: UserInfo;
+    let nextSubscribe: SubscribeInfo | null;
     try {
-      nextUser = await getUserInfo();
+      const snapshot = await hydrateUserSession();
+      nextUser = snapshot.user;
+      nextSubscribe = snapshot.subscribe;
     } catch (error) {
       if (getHttpStatus(error) === 401) {
         tokenStorage.clear();
@@ -71,16 +58,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setSubscribe(null);
       }
       throw error;
-    }
-
-    let nextSubscribe: SubscribeInfo | null = null;
-    try {
-      nextSubscribe = await getSubscribeInfo();
-    } catch (error) {
-      if (!isSubscriptionUnavailableError(error)) {
-        throw error;
-      }
-      nextSubscribe = null;
     }
 
     setToken(currentToken);

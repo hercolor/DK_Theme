@@ -4,14 +4,149 @@ export type ApiEnvelope<T> = {
   status?: string | number;
 };
 
-export type AppApiEnvelope<T> = {
-  ok?: boolean;
-  data?: T;
-  message?: string;
-};
-
 export type AuthPayload = {
   auth_data: string;
+};
+
+export type AppApiEnvelope<T> = {
+  ok: boolean;
+  code: string;
+  message: string;
+  data: T;
+  meta?: {
+    trace_id?: string;
+    server_time?: number;
+  };
+};
+
+export type AppSessionPayload = {
+  user?: {
+    id?: number;
+    email?: string;
+    avatar_url?: string | null;
+    is_admin?: boolean;
+    is_staff?: boolean;
+    banned?: boolean;
+    created_at?: number | null;
+    last_login_at?: number | null;
+    telegram_bound?: boolean;
+  };
+  subscription?: {
+    status?: string;
+    active?: boolean;
+    plan_id?: number | null;
+    expired_at?: number | null;
+    next_reset_at?: number | null;
+    device_limit?: number | null;
+    speed_limit?: number | null;
+    delivery_available?: boolean;
+  };
+  traffic?: {
+    upload?: number;
+    download?: number;
+    used?: number;
+    total?: number;
+    remaining?: number;
+    usage_percent?: number;
+  };
+  preferences?: {
+    remind_expire?: boolean;
+    remind_traffic?: boolean;
+  };
+};
+
+export type AppSessionOverlay = {
+  user: {
+    email?: string;
+    avatar_url?: string | null;
+  };
+  subscription: {
+    expired_at?: number | null;
+  };
+  traffic: {
+    total?: number;
+    download?: number;
+  };
+  preferences: {
+    remind_expire?: boolean;
+    remind_traffic?: boolean;
+  };
+};
+
+export type AppDashboardPayload = {
+  session_summary?: {
+    user?: AppSessionPayload['user'];
+  };
+  subscription_summary?: AppSessionPayload['subscription'];
+  traffic_summary?: AppSessionPayload['traffic'];
+  orders_summary?: {
+    unpaid_count?: number;
+    pending_count?: number;
+    latest?: Array<{
+      trade_no?: string;
+      status?: number;
+      period?: string | null;
+      total_amount?: number;
+      created_at?: number;
+    }>;
+  };
+  tickets_summary?: {
+    open_count?: number;
+    latest?: Array<{
+      id?: number;
+      level?: string | null;
+      reply_status?: number;
+      status?: number;
+      subject?: string;
+      created_at?: number;
+      updated_at?: number;
+    }>;
+  };
+  notices?: Array<{
+    id?: number;
+    title?: string;
+    created_at?: number;
+    updated_at?: number;
+  }>;
+  support?: Record<string, unknown>;
+};
+
+export type AppDashboardOverlay = {
+  user: {
+    email?: string;
+    avatar_url?: string | null;
+  };
+  subscription: {
+    expired_at?: number | null;
+    next_reset_at?: number | null;
+    device_limit?: number | null;
+  };
+  traffic: {
+    upload?: number;
+    download?: number;
+    used?: number;
+    total?: number;
+    remaining?: number;
+    usage_percent?: number;
+  };
+  orders: {
+    unpaid_count?: number;
+    pending_count?: number;
+  };
+  tickets: {
+    open_count?: number;
+  };
+  notices: Array<{
+    id?: number;
+    title?: string;
+    created_at?: number;
+    updated_at?: number;
+  }>;
+};
+
+export type SessionSnapshot = {
+  user: UserInfo;
+  subscribe: SubscribeInfo | null;
 };
 
 export type UserInfo = {
@@ -121,64 +256,6 @@ export type Notice = {
   title: string;
   content: string;
   created_at?: number;
-};
-
-export type AppDashboardPayload = {
-  session_summary?: {
-    user?: {
-      email?: string;
-      avatar_url?: string | null;
-    } | null;
-  } | null;
-  subscription_summary?: {
-    expired_at?: number | null;
-    next_reset_at?: number | null;
-    device_limit?: number | null;
-  } | null;
-  traffic_summary?: {
-    upload?: number;
-    download?: number;
-    used?: number;
-    total?: number;
-    remaining?: number;
-    usage_percent?: number;
-  } | null;
-  orders_summary?: {
-    unpaid_count?: number;
-    pending_count?: number;
-  } | null;
-  tickets_summary?: {
-    open_count?: number;
-  } | null;
-  notices?: Notice[];
-};
-
-export type AppDashboardOverlay = {
-  user: {
-    email?: string;
-    avatar_url?: string | null;
-  };
-  subscription: {
-    expired_at?: number | null;
-    next_reset_at?: number | null;
-    device_limit?: number | null;
-  };
-  traffic: {
-    upload?: number;
-    download?: number;
-    used?: number;
-    total?: number;
-    remaining?: number;
-    usage_percent?: number;
-  };
-  orders: {
-    unpaid_count?: number;
-    pending_count?: number;
-  };
-  tickets: {
-    open_count?: number;
-  };
-  notices: Notice[];
 };
 
 export type Ticket = {
